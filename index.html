@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sugar Game — Das süßeste Puzzle der Welt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plum: #2B1B3D;
+    --plum-deep: #1D1130;
+    --pink: #FF3D8E;
+    --lavender: #C08EFF;
+    --yellow: #FFD23F;
+    --mint: #7FE7C4;
+    --cream: #FFF6EA;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    background: var(--plum);
+    color: var(--cream);
+    font-family: 'Nunito', sans-serif;
+    overflow-x:hidden;
+  }
+
+  h1, h2, h3, .display{
+    font-family: 'Fredoka', sans-serif;
+  }
+
+  a{text-decoration:none;color:inherit;}
+
+  .wrap{
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* Candy dots background */
+  .candy-dot{
+    position:absolute;
+    border-radius:50%;
+    opacity:0.5;
+    filter: blur(0.5px);
+  }
+
+  /* NAV */
+  header{
+    position: sticky;
+    top:0;
+    z-index: 50;
+    background: rgba(29,17,48,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 18px 32px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:22px;
+    font-weight:600;
+  }
+  .logo-cube{
+    width:28px;height:28px;
+    background: linear-gradient(135deg, var(--pink), var(--yellow));
+    border-radius:8px;
+    transform: rotate(12deg);
+  }
+  .nav-links{
+    display:flex;
+    gap:32px;
+    font-weight:700;
+    font-size:15px;
+  }
+  .nav-links a{opacity:0.8; transition:opacity .2s;}
+  .nav-links a:hover{opacity:1;}
+  .nav-cta{
+    background: var(--pink);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-weight:700;
+    font-size:15px;
+    box-shadow: 0 6px 20px rgba(255,61,142,0.35);
+  }
+  @media (max-width:760px){ .nav-links{display:none;} }
+
+  /* HERO */
+  .hero{
+    position:relative;
+    padding: 110px 32px 90px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    color: var(--mint);
+    margin-bottom:28px;
+  }
+  .hero h1{
+    font-size: clamp(42px, 7vw, 84px);
+    line-height:1.02;
+    font-weight:700;
+    max-width: 900px;
+    margin: 0 auto 22px;
+  }
+  .hero h1 .swirl{
+    color: var(--yellow);
+    position:relative;
+    display:inline-block;
+  }
+  .hero p.sub{
+    font-size: 19px;
+    max-width: 520px;
+    margin: 0 auto 40px;
+    opacity:0.75;
+    font-weight:600;
+  }
+  .hero-actions{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:64px;
+  }
+  .btn-primary{
+    background: var(--pink);
+    padding: 16px 34px;
+    border-radius: 999px;
+    font-weight:800;
+    font-size:17px;
+    box-shadow: 0 10px 30px rgba(255,61,142,0.4);
+    transition: transform .2s ease;
+    display:inline-block;
+  }
+  .btn-primary:hover{transform: translateY(-3px);}
+  .btn-secondary{
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 16px 34px;
+    border-radius: 999px;
+    font-weight:800;
+    font-size:17px;
+    transition: background .2s ease;
+    display:inline-block;
+  }
+  .btn-secondary:hover{background: rgba(255,255,255,0.16);}
+
+  /* board preview */
+  .board{
+    position:relative;
+    max-width: 420px;
+    margin: 0 auto;
+    background: var(--plum-deep);
+    border-radius: 28px;
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.45);
+  }
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap:8px;
+  }
+  .cell{
+    aspect-ratio:1;
+    border-radius: 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    animation: pop 2.4s ease-in-out infinite;
+  }
+  .cell:nth-child(odd){animation-delay: 0.15s;}
+  .cell:nth-child(3n){animation-delay: 0.3s;}
+  @keyframes pop{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.06);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cell{animation:none;}
+  }
+
+  /* STATS STRIP */
+  .stats{
+    display:flex;
+    justify-content:center;
+    gap: 64px;
+    flex-wrap:wrap;
+    padding: 40px 32px 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .stat b{
+    display:block;
+    font-family:'Fredoka', sans-serif;
+    font-size:32px;
+    color: var(--yellow);
+  }
+  .stat span{
+    font-size:13px;
+    opacity:0.6;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+
+  /* FEATURES */
+  .section{
+    padding: 110px 32px;
+  }
+  .section-head{
+    text-align:center;
+    max-width:600px;
+    margin:0 auto 64px;
+  }
+  .section-head h2{
+    font-size: clamp(32px,4vw,48px);
+    margin-bottom:16px;
+  }
+  .section-head p{
+    opacity:0.7;
+    font-size:17px;
+    font-weight:600;
+  }
+
+  .flavor-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width:860px){ .flavor-grid{grid-template-columns: 1fr;} }
+
+  .flavor-card{
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 36px 28px;
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .flavor-card:hover{
+    transform: translateY(-6px);
+    border-color: rgba(255,255,255,0.2);
+  }
+  .flavor-icon{
+    width:56px;height:56px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    margin-bottom:20px;
+  }
+  .flavor-card h3{
+    font-size:20px;
+    margin-bottom:10px;
+  }
+  .flavor-card p{
+    font-size:15px;
+    opacity:0.65;
+    font-weight:600;
+    line-height:1.5;
+  }
+
+  /* HOW TO PLAY - path */
+  .path-section{
+    background: var(--plum-deep);
+  }
+  .path{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    max-width:640px;
+    margin:0 auto;
+  }
+  .path-step{
+    display:flex;
+    gap:24px;
+    padding: 28px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.12);
+  }
+  .path-step:last-child{border-bottom:none;}
+  .path-dot{
+    flex-shrink:0;
+    width:46px;height:46px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    font-size:18px;
+    color: var(--plum-deep);
+  }
+  .path-step h3{font-size:18px; margin-bottom:6px;}
+  .path-step p{font-size:15px; opacity:0.65; font-weight:600;}
+
+  /* CTA */
+  .cta-section{
+    text-align:center;
+    position:relative;
+    padding: 120px 32px;
+    background: linear-gradient(180deg, var(--plum) 0%, #3a2455 100%);
+  }
+  .cta-section h2{
+    font-size: clamp(32px,5vw,58px);
+    margin-bottom: 20px;
+    max-width:640px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+  .cta-section p{
+    opacity:0.7;
+    font-size:17px;
+    font-weight:600;
+    margin-bottom: 40px;
+  }
+  .badges{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .badge{
+    background: rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.2);
+    padding: 12px 22px;
+    border-radius: 14px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:700;
+    font-size:14px;
+    transition: background .2s ease;
+  }
+  .badge:hover{background: rgba(255,255,255,0.16);}
+
+  /* TESTIMONIALS */
+  .testi-grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width:860px){ .testi-grid{grid-template-columns: 1fr;} }
+  .testi-card{
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    padding: 32px 28px;
+  }
+  .testi-stars{
+    color: var(--yellow);
+    font-size:16px;
+    margin-bottom:14px;
+    letter-spacing:2px;
+  }
+  .testi-card p.quote{
+    font-size:15px;
+    opacity:0.85;
+    font-weight:600;
+    line-height:1.6;
+    margin-bottom:20px;
+  }
+  .testi-person{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .testi-avatar{
+    width:38px;height:38px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-family:'Fredoka', sans-serif;
+    color: var(--plum-deep);
+  }
+  .testi-person b{font-size:14px; display:block;}
+  .testi-person span{font-size:12px; opacity:0.6; font-weight:600;}
+
+  /* FAQ */
+  .faq{
+    max-width:720px;
+    margin:0 auto;
+  }
+  .faq-item{
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 24px 0;
+  }
+  .faq-item h3{
+    font-size:17px;
+    margin-bottom:10px;
+  }
+  .faq-item p{
+    font-size:15px;
+    opacity:0.65;
+    font-weight:600;
+    line-height:1.6;
+  }
+
+  footer{
+    padding: 40px 32px;
+    text-align:center;
+    font-size:13px;
+    opacity:0.5;
+    font-weight:600;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo"><div class="logo-cube"></div>Sugar Game</div>
+    <div class="nav-links">
+      <a href="#flavors">Features</a>
+      <a href="#how">Spielanleitung</a>
+      <a href="#reviews">Bewertungen</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="nav-cta" href="#play">Kostenlos spielen</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">🍬 4,8 Sterne · 2 Mio.+ Naschkatzen</div>
+  <h1>Verbinde den Zucker.<br>Zerschmilz den <span class="swirl">Stress</span>.</h1>
+  <p class="sub">Ein Süßigkeiten-Puzzle, das so befriedigend ist, dass aus einem Level schnell zehn werden. Kostenlos spielbar, endlos süß.</p>
+<div class="hero-actions">
+  <a class="btn-primary" href="https://de-naobet.com.de/" target="_blank" rel="noopener">
+    Naobet Casino
+  </a>
+  <a class="btn-secondary" href="#how">So funktioniert's</a>
+</div>
+
+  <div class="board" aria-hidden="true">
+    <div class="grid" id="candyGrid"></div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><b>2,3 Mio.+</b><span>Spieler weltweit</span></div>
+  <div class="stat"><b>800+</b><span>Süße Level</span></div>
+  <div class="stat"><b>4,8/5</b><span>Store-Bewertung</span></div>
+  <div class="stat"><b>0€</b><span>Zum Starten</span></div>
+</div>
+
+<section class="section" id="flavors">
+  <div class="section-head">
+    <h2>Jedes Level, eine neue Geschmacksrichtung</h2>
+    <p>Leicht zu lernen, schwer wieder loszulassen. Das hier lässt Spieler immer wieder zurückkommen.</p>
+  </div>
+  <div class="flavor-grid">
+    <div class="flavor-card">
+      <div class="flavor-icon" style="background: var(--pink); color: var(--plum-deep);">🍭</div>
+      <h3>Ein-Tipp-Matching</h3>
+      <p>Wische Zuckerwürfel an ihren Platz und beobachte, wie sich Kombos aneinanderreihen. Keine Tutorials, keine Anleitungen — einfach spielen.</p>
+    </div>
+    <div class="flavor-card">
+      <div class="flavor-icon" style="background: var(--yellow); color: var(--plum-deep);">⚡</div>
+      <h3>Sugar-Rush-Booster</h3>
+      <p>Verbinde drei Kombos hintereinander, um einen Sugar Rush auszulösen — doppelte Punkte und bildschirmfüllende Kombos.</p>
+    </div>
+    <div class="flavor-card">
+      <div class="flavor-icon" style="background: var(--mint); color: var(--plum-deep);">🏆</div>
+      <h3>Wöchentliche Süß-Ligen</h3>
+      <p>Klettere in der Bestenliste gegen Freunde und Spieler weltweit. Neue Liga, neue Belohnungen, jede Woche.</p>
+    </div>
+    <div class="flavor-card">
+      <div class="flavor-icon" style="background: var(--lavender); color: var(--plum-deep);">🎁</div>
+      <h3>Tägliche Candy-Drops</h3>
+      <p>Logge dich täglich ein für kostenlose Booster, Leben und zeitlich begrenzte Candy-Skins für dein Spielfeld.</p>
+    </div>
+    <div class="flavor-card">
+      <div class="flavor-icon" style="background: var(--pink); color: var(--plum-deep);">🧩</div>
+      <h3>800+ handgemachte Level</h3>
+      <p>Von sanften Einstiegen bis zu harten Denksportaufgaben — jedes Level ist gestaltet, nicht generiert.</p>
+    </div>
+    <div class="flavor-card">
+      <div class="flavor-icon" style="background: var(--yellow); color: var(--plum-deep);">📴</div>
+      <h3>Überall spielen</h3>
+      <p>Kein WLAN, kein Problem. Dein Fortschritt synchronisiert sich, sobald du wieder online bist.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section path-section" id="how">
+  <div class="section-head">
+    <h2>Spielanleitung</h2>
+    <p>Drei Schritte trennen dich von deinem ersten Sugar Rush.</p>
+  </div>
+  <div class="path">
+    <div class="path-step">
+      <div class="path-dot" style="background: var(--pink);">1</div>
+      <div>
+        <h3>Nachbar-Süßigkeiten tauschen</h3>
+        <p>Verschiebe zwei benachbarte Zuckerteile, um drei oder mehr gleiche Sorten in eine Reihe zu bringen.</p>
+      </div>
+    </div>
+    <div class="path-step">
+      <div class="path-dot" style="background: var(--yellow);">2</div>
+      <div>
+        <h3>Kombos verketten</h3>
+        <p>Treffer räumen das Spielfeld und lassen neue Süßigkeiten fallen — löse Kettenreaktionen für Bonuspunkte aus.</p>
+      </div>
+    </div>
+    <div class="path-step">
+      <div class="path-dot" style="background: var(--mint);">3</div>
+      <div>
+        <h3>Levelziel erreichen</h3>
+        <p>Erreiche die Zielpunktzahl, bevor dir die Züge ausgehen, und sammle deine süßen Belohnungen ein.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="reviews">
+  <div class="section-head">
+    <h2>Was Spieler sagen</h2>
+    <p>Über 2 Millionen Naschkatzen können nicht irren.</p>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="quote">„Ich wollte nur eine Runde spielen und plötzlich war eine Stunde vergangen. Die Level sind wirklich clever gebaut."</p>
+      <div class="testi-person">
+        <div class="testi-avatar" style="background: var(--pink);">L</div>
+        <div><b>Lena M.</b><span>Spielt seit 8 Monaten</span></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="quote">„Endlich ein Puzzlespiel, das auch offline funktioniert. Perfekt für die Bahnfahrt zur Arbeit."</p>
+      <div class="testi-person">
+        <div class="testi-avatar" style="background: var(--yellow);">T</div>
+        <div><b>Tobias K.</b><span>Spielt seit 3 Monaten</span></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="testi-stars">★★★★★</div>
+      <p class="quote">„Die wöchentlichen Ligen sind der Grund, warum ich jeden Tag zurückkomme. Toller Suchtfaktor, ohne Stress."</p>
+      <div class="testi-person">
+        <div class="testi-avatar" style="background: var(--mint);">S</div>
+        <div><b>Sophie R.</b><span>Spielt seit 1 Jahr</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section path-section" id="faq">
+  <div class="section-head">
+    <h2>Häufige Fragen</h2>
+    <p>Alles, was du vor dem Start wissen musst.</p>
+  </div>
+  <div class="faq">
+    <div class="faq-item">
+      <h3>Ist Sugar Game wirklich kostenlos?</h3>
+      <p>Ja. Das Spiel ist komplett kostenlos herunterladbar und spielbar. Optionale Extras wie zusätzliche Booster kannst du im Spiel dazukaufen, sind aber nie erforderlich, um Level abzuschließen.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Brauche ich eine Internetverbindung?</h3>
+      <p>Nein. Du kannst offline spielen und dein Fortschritt wird automatisch synchronisiert, sobald du wieder eine Verbindung hast.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Auf welchen Geräten läuft das Spiel?</h3>
+      <p>Sugar Game ist für iOS, Android und direkt im Browser verfügbar. Dein Spielstand ist geräteübergreifend synchron.</p>
+    </div>
+    <div class="faq-item">
+      <h3>Gibt es Altersbeschränkungen?</h3>
+      <p>Sugar Game ist für alle Altersgruppen geeignet und enthält keine gewalttätigen Inhalte.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="play">
+  <h2>Deine nächste Lieblingsgewohnheit beginnt mit einem Match.</h2>
+  <p>Kostenlos herunterladen. Keine Anmeldung nötig, um loszuspielen.</p>
+  <div class="badges">
+    <a class="badge" href="#play">📱 Im App Store laden</a>
+    <a class="badge" href="#play">▶️ Bei Google Play laden</a>
+    <a class="badge" href="#play">🌐 Im Browser spielen</a>
+  </div>
+</section>
+
+<footer>
+  Sugar Game — Süße Rätsel, null Kalorien. © 2026
+</footer>
+
+<script>
+  const colors = ['#FF3D8E', '#FFD23F', '#7FE7C4', '#C08EFF'];
+  const emojis = ['🍬','🍭','🍩','🧁'];
+  const grid = document.getElementById('candyGrid');
+  for(let i=0;i<36;i++){
+    const cell = document.createElement('div');
+    const idx = Math.floor(Math.random()*colors.length);
+    cell.className = 'cell';
+    cell.style.background = colors[idx] + '33';
+    cell.style.border = '1px solid ' + colors[idx] + '66';
+    cell.textContent = emojis[idx];
+    grid.appendChild(cell);
+  }
+</script>
+
+</body>
+</html>
